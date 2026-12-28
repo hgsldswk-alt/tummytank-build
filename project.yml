@@ -1,0 +1,122 @@
+name: TummyTank
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: zh-Hans
+  knownRegions: [zh-Hans, en, ja]
+settings:
+  base:
+    APP_ID: com.hgsldswk.tummytank
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  TummyTank:
+    type: application
+    platform: iOS
+    sources: [TummyTank, Shared]
+    dependencies:
+      - target: TummyTankWidget
+        embed: true
+    entitlements:
+      path: TummyTank/TummyTank.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.tummytank]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: QuietIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: TummyTank AppStore
+    info:
+      path: TummyTank/Info.plist
+      properties:
+        CFBundleDisplayName: 鱼缸
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.hgsldswk.tummytank.daily]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.hgsldswk.tummytank.routing
+            CFBundleURLSchemes: [tummytank]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        "UISupportedInterfaceOrientations~ipad": [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+        NSFaceIDUsageDescription: 使用面容 ID 解锁你的鱼缸和私人记录。
+        NSPhotoLibraryAddUsageDescription: 将你选择保存的鱼缸图或报告图写入相册。
+  TummyTankWidget:
+    type: app-extension
+    platform: iOS
+    sources: [TummyTankWidget, Shared, TummyTank/Localizable.xcstrings, TummyTank/Assets.xcassets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).widget
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: TummyTank Widget AppStore
+    entitlements:
+      path: TummyTankWidget/TummyTankWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.tummytank]
+    info:
+      path: TummyTankWidget/Info.plist
+      properties:
+        CFBundleDisplayName: 鱼缸
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  TummyTankTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [TummyTankTests]
+    dependencies:
+      - target: TummyTank
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/TummyTank.app/TummyTank"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  TummyTankUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [TummyTankUITests]
+    dependencies:
+      - target: TummyTank
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: TummyTank
+schemes:
+  TummyTank:
+    build:
+      targets:
+        TummyTank: all
+        TummyTankTests: [test]
+    test:
+      config: Debug
+      targets: [TummyTankTests]
+  TummyTankUI:
+    build:
+      targets:
+        TummyTank: all
+        TummyTankUITests: [test]
+    test:
+      config: Debug
+      targets: [TummyTankUITests]
